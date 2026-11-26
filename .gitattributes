@@ -1,0 +1,25 @@
+# Unity 的文本资源统一使用 LF。
+# 场景 / prefab 一旦被改成 CRLF，Unity YAML 的字节级 diff 与 GUID 引用会出问题。
+*.unity   text eol=lf
+*.prefab  text eol=lf
+*.asset   text eol=lf
+*.meta    text eol=lf
+*.cs      text eol=lf
+*.json    text eol=lf
+*.md      text eol=lf
+*.py      text eol=lf
+*.sh      text eol=lf
+*.txt     text eol=lf
+
+# 二进制资源明确交给 Git 原样存储
+*.png     binary
+*.jpg     binary
+*.jpeg    binary
+*.gif     binary
+*.psd     binary
+*.wav     binary
+*.mp3     binary
+*.ogg     binary
+*.otf     binary
+*.ttf     binary
+*.unitypackage binary

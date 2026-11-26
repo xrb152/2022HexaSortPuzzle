@@ -1,0 +1,45 @@
+# ===== Unity 生成目录（可由 Unity 重建，不入库）=====
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]serSettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+*.pidb
+*.booproj
+*.svd
+*.opendb
+*.VC.db
+
+# ===== 构建产物 =====
+*.apk
+*.aab
+*.ipa
+*.app
+*.exe
+*.zip
+
+# ===== IDE / 编辑器 =====
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pdb
+*.mdb
+
+# ===== 系统 / 临时文件 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.tmp
+
+# ===== 本项目过程产物（旧场景备份、离线渲染预览、一次性脚本）=====
+Backup/
