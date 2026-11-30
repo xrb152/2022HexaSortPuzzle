@@ -27,6 +27,11 @@ public static class UiToast
 
         Font font = coinView.coinTxt != null ? coinView.coinTxt.font : null;
 
+        // 画布宽度（窄屏手机只有 950~1000 单位，长文案必须按画布宽换行，否则会被屏幕两边切掉）
+        RectTransform canvasRt = canvas.transform as RectTransform;
+        float canvasWidth = canvasRt != null && canvasRt.rect.width > 1f ? canvasRt.rect.width : 1080f;
+        float maxWidth = Mathf.Min(960f, canvasWidth - 80f);
+
         GameObject go = new GameObject("Toast", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
         go.transform.SetParent(canvas.transform, false);
         go.transform.SetAsLastSibling();
@@ -36,17 +41,27 @@ public static class UiToast
         rt.anchorMax = new Vector2(0.5f, 0.5f);
         rt.pivot = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = new Vector2(0f, -320f);
-        rt.sizeDelta = new Vector2(960f, 130f);
+        rt.sizeDelta = new Vector2(maxWidth, 150f);
 
         Text text = go.GetComponent<Text>();
         text.font = font;
         text.text = message;
-        text.fontSize = 56;
+        text.fontSize = 48;
         text.alignment = TextAnchor.MiddleCenter;
         text.color = new Color(1f, 0.95f, 0.35f, 1f);
         text.raycastTarget = false;
-        text.horizontalOverflow = HorizontalWrapMode.Overflow;
+        // 按画布宽自动换行 + 自动缩字：长句不会左右溢出屏幕
+        text.horizontalOverflow = HorizontalWrapMode.Wrap;
         text.verticalOverflow = VerticalWrapMode.Overflow;
+        text.resizeTextForBestFit = true;
+        text.resizeTextMinSize = 26;
+        text.resizeTextMaxSize = 48;
+        text.lineSpacing = 1.05f;
+
+        // 描边：黄字压在浅色弹窗上也看得清
+        Outline outline = go.AddComponent<Outline>();
+        outline.effectColor = new Color(0f, 0f, 0f, 0.75f);
+        outline.effectDistance = new Vector2(2f, -2f);
 
         CanvasGroup group = go.AddComponent<CanvasGroup>();
         group.alpha = 1f;

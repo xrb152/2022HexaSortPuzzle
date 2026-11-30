@@ -117,9 +117,11 @@ public class CoinView : BaseView
     public void MoreDiamond()
     {
         AudioManager.instance.clickSound.Play();
+        Debug.Log("[钻石] 弹出发奖确认框（+看广告）");
         AdConfirm.Show(() =>
         {
             GameManager.instance.AddDiamond(Config.DiamondPerAd);
+            Debug.Log($"[钻石] 激励视频发奖 +{Config.DiamondPerAd}，当前钻石 {GameManager.instance.diamondValue}");
             AudioManager.instance.rewardDone.Play();
             UiToast.Show("钻石 +" + Config.DiamondPerAd);
         });

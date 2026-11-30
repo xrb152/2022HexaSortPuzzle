@@ -136,7 +136,8 @@ public class GameManager : MonoBehaviour
         uiManager.homeView.HideView();
         uiManager.coinView.ShowView();
         uiManager.coinView.coinContent.gameObject.SetActive(true);
-        uiManager.coinView.lifeContent.gameObject.SetActive(false);
+        // 关卡内也显示爱心药丸，与大厅顶栏保持一致（原为 SetActive(false)）
+        uiManager.coinView.lifeContent.gameObject.SetActive(true);
         uiManager.gameView.InitView();
         uiManager.gameView.ShowView();
         uiManager.startGoalPanel.InitView();

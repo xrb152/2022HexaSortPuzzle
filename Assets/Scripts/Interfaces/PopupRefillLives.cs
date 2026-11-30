@@ -39,7 +39,8 @@ public class PopupRefillLives : BasePopup
 
     public void MoreLivesByAds()
     {
-        HideView();
+        // 不能在播广告前就关弹窗：广告加载失败/中途退出时玩家既没拿到命、弹窗也没了，
+        // 只会看到一条 Debug 日志。关弹窗统一放到发奖成功的 EarnReward 里。
         AudioManager.instance.clickSound.Play();
         WatchAds();
     }
@@ -69,6 +70,8 @@ public class PopupRefillLives : BasePopup
 
     public void EarnReward()
     {
+        // 看完广告才关弹窗，保证「关弹窗」和「加一条命」是同一件事
+        HideView();
         GameManager.instance.livesManager.GiveOneLife();
     }
 }

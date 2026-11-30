@@ -1,0 +1,11 @@
+{
+  "appid": "tt347c42c1aa0ec03c02",
+  "projectname": "HexaSortPuzzle",
+
+   "packOptions": {
+    "ignore": [
+      { "type": "folder", "value": "native" },
+      { "type": "folder", "value": "__MACOSX" }
+    ]
+  }
+}

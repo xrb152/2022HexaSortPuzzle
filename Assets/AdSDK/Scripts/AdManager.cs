@@ -132,7 +132,8 @@ public class AdManager : MonoBehaviour
             Debug.Log($"[广告] 平台已就绪：抖音小游戏，激励视频={this.GetRandVideoAdId()}，插屏={this.GetRandScreenAdId()}");
         }
         
-        this.lastAdClickTime = Time.time;
+        // -1 而不是 Time.time：否则游戏启动后 0.5 秒内的第一次点击会被当成「点太快」直接吞掉
+        this.lastAdClickTime = -1f;
     }
 
     private void InitTTSdk()
@@ -207,7 +208,12 @@ public class AdManager : MonoBehaviour
     public void ShowRewardedVideoAd(Action onSuccess, Action<string> onFail)
     {
         if (!this.CheckTimeLimit())
+        {
+            // 被节流时也必须给回调，否则调用方（AdConfirm 弹窗、转盘等）会一直等不到结果，
+            // 表现就是「点了没反应、也不发奖」，还留着一个关不掉的确认框。
+            onFail?.Invoke("操作过于频繁，请稍后再试");
             return;
+        }
         
         if (this.platFormIns == null)
         {
@@ -255,12 +261,14 @@ public class AdManager : MonoBehaviour
     // 限制 0.5 秒内广告只能触发一次
     private bool CheckTimeLimit()
     {
-        if (Time.time - lastAdClickTime < 0.5f)
+        // 看广告时 Time.timeScale 会被设为 0，Time.time 会停走，这里必须用 unscaledTime，
+        // 否则广告播完 Time.time 几乎没前进，下一次点击会被误判成「点太快」。
+        if (Time.unscaledTime - lastAdClickTime < 0.5f)
         {
             Debug.LogWarning("广告点击过于频繁，请稍后再试。");
             return false;
         }
-        lastAdClickTime = Time.time;
+        lastAdClickTime = Time.unscaledTime;
         return true;
     }
 }
