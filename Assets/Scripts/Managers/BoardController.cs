@@ -599,11 +599,84 @@ public class BoardController : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// 方块碎掉的瞬间补一层「碎裂飞散 + 流光」。
+    /// 方块自己的颜色和表面贴图直接复用，所以碎片跟方块同色同花纹。
+    /// </summary>
+    private void SpawnClearVfx(HexaColumn cell, int fromTop, Vector3 worldPos, float blockSize,
+                               Mesh blockMesh, Material blockMaterial)
+    {
+        Color color = Color.white;
+        Sprite sprite = null;
+
+        int index = cell.cellColorList.Count - 1 - fromTop;
+        if (index >= 0 && index < cell.cellColorList.Count)
+        {
+            int colorID = cell.cellColorList[index];
+            ColorConfig config = GameManager.instance != null ? GameManager.instance.colorConfig : null;
+            if (config != null && config.colorList != null && colorID >= 0 && colorID < config.colorList.Count)
+            {
+                color = config.colorList[colorID].colorValue;
+                sprite = config.colorList[colorID].surfaceSpr;
+
+                // 碎片要用"共享材质资产"而不是每个方块克隆出来的实例，
+                // 否则一次消除几十片就是几十份材质，WebGL 上容易掉帧。
+                Material shared = config.colorList[colorID].material;
+                if (shared != null) blockMaterial = shared;
+            }
+        }
+
+        ClearVfxHub.PlayClear(worldPos, color, sprite, 1, blockSize, blockMesh, blockMaterial);
+    }
+
+    /// <summary>
+    /// 量方块的世界尺寸（包围盒最长边）。特效按这个值等比缩放，
+    /// 所以方块改大小、列改缩放，特效都会自动跟着变。
+    /// 注意必须在 DOScale 收缩之前调用——缩完 bounds 就是 0 了。
+    /// </summary>
+    private static float MeasureBlockSize(Transform t, out Mesh mesh, out Material material)
+    {
+        mesh = null;
+        material = null;
+        if (t == null) return 0f;
+
+        float best = 0f;
+        Renderer[] rs = t.GetComponentsInChildren<Renderer>(true);
+        for (int i = 0; i < rs.Length; i++)
+        {
+            if (rs[i] == null || rs[i] is SpriteRenderer) continue;  // 跳过表面图案，只量本体
+            Vector3 s = rs[i].bounds.size;
+            float span = Mathf.Max(s.x, Mathf.Max(s.y, s.z));
+            if (span > best)
+            {
+                best = span;
+
+                // 顺手把本体 mesh / 材质带上，碎片直接用它们碎成实体小块
+                MeshFilter mf = rs[i].GetComponent<MeshFilter>();
+                if (mf != null) mesh = mf.sharedMesh;
+                material = rs[i].sharedMaterial;
+            }
+        }
+
+        if (best <= 0.0001f)
+        {
+            Vector3 ls = t.lossyScale;
+            best = Mathf.Max(ls.x, Mathf.Max(ls.y, ls.z));
+        }
+        return best;
+    }
+
     private void RemoveElementInTop(Transform element, int queue, int lastQueue, HexaColumn cell)
     {
+        // 尺寸要在收缩前量：DOScale 结束后包围盒就是 0 了
+        Mesh blockMesh;
+        Material blockMaterial;
+        float blockSize = MeasureBlockSize(element, out blockMesh, out blockMaterial);
+
         element.DOScale(Vector3.zero, 0.15f).SetDelay((float)queue * 0.15f).SetEase(Ease.Linear).OnComplete(() =>
         {
             AudioManager.instance.columnSellSfx.Play();
+            SpawnClearVfx(cell, queue, element.position, blockSize, blockMesh, blockMaterial);
             int dataCount = cell.currentHexaColumnData.columnDataList.Count;
             int topSize = cell.currentHexaColumnData.columnDataList[dataCount - 1].columnValue;
             if (queue == 0)

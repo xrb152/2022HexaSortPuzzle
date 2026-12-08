@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8535279594004644286
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3776670258574735844}
+  - component: {fileID: 4684759692988686833}
+  m_Layer: 0
+  m_Name: StarShardBurst
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3776670258574735844
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8535279594004644286}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4684759692988686833
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8535279594004644286}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc92027f409bd14499410ce8bb846374, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  shardPerBlock: 14
+  maxShardPerBurst: 60
+  lifeTime: 1.1
+  sizeMin: 0.28
+  sizeMax: 0.52
+  thicknessMin: 1.5
+  thicknessMax: 2.8
+  speedMin: 8
+  speedMax: 16
+  depthSpread: 0.5
+  gravity: -18
+  drag: 2
+  spinSpeed: 900
+  emission: 0.7
+  useFlash: 1
+  flashLife: 0.3
+  flashSize: 3.2
+  flashGrow: 1.9
+  useShockwave: 1
+  shockwaveLife: 0.26
+  shockwaveSize: 3.2
+  sortingOrder: 60
+  flashSprite: {fileID: 21300000, guid: 01a21fca7a7b28143a151d78b3dd7f0f, type: 3}
