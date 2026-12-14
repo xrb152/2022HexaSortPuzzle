@@ -630,6 +630,22 @@ public class BoardController : MonoBehaviour
                     clearHexaColumVfx2.Play();
                 }
 
+                // 一摞消完，在原地开出一朵花（对应游戏名「庭前静候花开」）
+                // 颜色要在下面的移除循环之前取，循环会把 cellColorList 清空
+                if (cell.cellColorList.Count > 0)
+                {
+                    int flowerColorID = cell.cellColorList[cell.cellColorList.Count - 1];
+                    try
+                    {
+                        Color flowerColor = GameManager.instance.colorConfig.colorList[flowerColorID].colorValue;
+                        FlowerBloom.Play(element.position, flowerColor);
+                    }
+                    catch (System.Exception e)
+                    {
+                        Debug.LogWarning("[花开] 取色失败：" + e.Message);
+                    }
+                }
+
                 for (int i = 0; i < topSize; i++)
                 {
                     //Destroy(cell.hexaCellList[cell.hexaCellList.Count - 1].gameObject);

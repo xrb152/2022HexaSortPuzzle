@@ -53349,7 +53349,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u5DF2\u6536\u96C6\u788E\u7247"
+  m_Text: "\u5DF2\u6536\u96C6\u82B1\u7816"
 --- !u!114 &1453
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -57361,7 +57361,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 12800000, guid: 4b55cb2df6c16834786823b918fe5b7f, type: 3}
-    m_FontSize: 48
+    m_FontSize: 44
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -57372,7 +57372,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u9886\u53D6 \xD72"
+  m_Text: "\u770B\u89C6\u9891 \xD72"
 --- !u!114 &1614
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -58766,7 +58766,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u514D\u8D39"
+  m_Text: "\u770B\u89C6\u9891"
 --- !u!114 &1672
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -112256,7 +112256,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u590F\u65E5\u5C9B\u5C7F"
+  m_Text: "\u5EAD\u524D\u5C0F\u9662"
 --- !u!224 &152344386876416646
 RectTransform:
   m_ObjectHideFlags: 0
