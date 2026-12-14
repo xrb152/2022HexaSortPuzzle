@@ -52,7 +52,7 @@ MonoBehaviour:
   NativeWhiteListRegex:
   - com.bytedance.starksdk
   - _Backup~
-  _appId: tt347c42c1aa0ec03c02
+  _appId: tt129d64208cee696007
   version: 
   autoVersion: 0
   _webglPackagePath: D:\Unity\UnityProject\ZhiYeGames\games\2022HexaSortPuzzle\tt-minigame\tt-minigame

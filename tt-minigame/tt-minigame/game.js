@@ -13,7 +13,7 @@ const managerConfig = {
      DATA_FILE_MD5: "c8fd16dd84d7f688", 
      CODE_FILE_MD5: "5a1cd88de869ec90",
      GAME_NAME: "webgl",
-     APPID: "tt347c42c1aa0ec03c02",
+     APPID: "tt129d64208cee696007",
      DATA_FILE_SIZE: "16498878",
      OPT_DATA_FILE_SIZE: "$OPT_DATA_FILE_SIZE",
      useDataCDNAsStreamingAssetsUrl: false,

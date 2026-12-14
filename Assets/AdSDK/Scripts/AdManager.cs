@@ -240,7 +240,7 @@ public class AdManager : MonoBehaviour
         if (this.videoAdIdList.Count == 0)
         {
             Debug.LogWarning("videoAdIdList is empty, using default ad id");
-            return "f32bf9970ah83mq1kg"; // 默认广告ID，防止空字符串
+            return "33n06kd2lm7a2iied4"; // 兜底激励视频广告位（AppID tt129d64208cee696007），防止空字符串
         }
         int index = UnityEngine.Random.Range(0, this.videoAdIdList.Count);
         return this.videoAdIdList[index];
@@ -252,7 +252,7 @@ public class AdManager : MonoBehaviour
         if (this.interAdIdList.Count == 0)
         {
             Debug.LogWarning("interAdIdList is empty, using default ad id");
-            return "dk217ga5e5b48uo4gh"; // 默认广告ID，防止空字符串
+            return "ba2782a9d8e1tjjh7b"; // 兜底插屏广告位（AppID tt129d64208cee696007），防止空字符串
         }
         int index = UnityEngine.Random.Range(0, this.interAdIdList.Count);
         return this.interAdIdList[index];
