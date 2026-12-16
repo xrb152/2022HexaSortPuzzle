@@ -53351,7 +53351,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u5DF2\u6536\u96C6\u788E\u7247"
+  m_Text: "\u5DF2\u6D88\u6563\u5F69\u5757"
 --- !u!114 &1453
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -67346,7 +67346,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 3c45dc7438da6324f810237efbd328b3, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 70b7a5027d4c42458e87e7797a73fd1c, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -68828,7 +68828,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 3c45dc7438da6324f810237efbd328b3, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 70b7a5027d4c42458e87e7797a73fd1c, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -112253,7 +112253,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u590F\u65E5\u5C9B\u5C7F"
+  m_Text: "\u9010\u5149\u82B1\u56ED"
 --- !u!224 &152344386876416646
 RectTransform:
   m_ObjectHideFlags: 0

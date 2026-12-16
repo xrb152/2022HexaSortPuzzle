@@ -600,7 +600,7 @@ public class BoardController : MonoBehaviour
     }
 
     /// <summary>
-    /// 方块碎掉的瞬间补一层「碎裂飞散 + 流光」。
+    /// 方块碎掉的瞬间补一层「彩块逐光消散」：同色碎块崩开后被光牵引上浮、发白消散，光尘盘旋上升。
     /// 方块自己的颜色和表面贴图直接复用，所以碎片跟方块同色同花纹。
     /// </summary>
     private void SpawnClearVfx(HexaColumn cell, int fromTop, Vector3 worldPos, float blockSize,
@@ -619,7 +619,7 @@ public class BoardController : MonoBehaviour
                 color = config.colorList[colorID].colorValue;
                 sprite = config.colorList[colorID].surfaceSpr;
 
-                // 碎片要用"共享材质资产"而不是每个方块克隆出来的实例，
+                // 碎块要用"共享材质资产"而不是每个方块克隆出来的实例，
                 // 否则一次消除几十片就是几十份材质，WebGL 上容易掉帧。
                 Material shared = config.colorList[colorID].material;
                 if (shared != null) blockMaterial = shared;

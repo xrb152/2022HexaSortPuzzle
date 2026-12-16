@@ -1,7 +1,8 @@
 using UnityEngine;
 
 /// <summary>
-/// 消除特效总入口。业务代码只需要一行：
+/// 消除特效总入口（彩块逐光消散：同色碎块崩开 → 被光牵引上浮发白 → 光尘盘旋消散）。
+/// 业务代码只需要一行：
 ///     ClearVfxHub.PlayClear(世界坐标, 方块颜色, 方块贴图, 一起消掉几块);
 ///
 /// 场景里不需要手动挂：第一次调用（或进场景时）会自动创建一个 "~ClearVfxHub" 常驻物体，
@@ -12,8 +13,8 @@ using UnityEngine;
 public class ClearVfxHub : MonoBehaviour
 {
     [Header("子特效")]
-    public StarShardBurst shards;
-    public FlowingLightVfx flowing;
+    public LightDissolveBurst burst;
+    public ChasingLightVfx chasing;
 
     [Header("强度")]
     [Tooltip("整体效果强度，0 关闭全部消除特效")]
@@ -78,15 +79,15 @@ public class ClearVfxHub : MonoBehaviour
 
     private void EnsureParts()
     {
-        if (shards == null) shards = GetComponentInChildren<StarShardBurst>(true);
-        if (shards == null) shards = CreateShardBurst(transform);
+        if (burst == null) burst = GetComponentInChildren<LightDissolveBurst>(true);
+        if (burst == null) burst = CreateBurst(transform);
 
-        if (flowing == null) flowing = GetComponentInChildren<FlowingLightVfx>(true);
-        if (flowing == null) flowing = CreateFlowingLight(transform);
+        if (chasing == null) chasing = GetComponentInChildren<ChasingLightVfx>(true);
+        if (chasing == null) chasing = CreateChasingLight(transform);
     }
 
     /// <summary>
-    /// 播一次消除特效：碎裂飞散 + 流光。
+    /// 播一次消除特效：彩块崩散发白 + 光尘盘旋上升。
     /// </summary>
     /// <param name="worldPos">方块被消除的位置（世界坐标）</param>
     /// <param name="color">方块颜色</param>
@@ -109,17 +110,17 @@ public class ClearVfxHub : MonoBehaviour
         float fit = blockSize > 0.01f ? Mathf.Clamp(blockSize / designBlockSize, 0.15f, 3f) : 1f;
         float sizeMul = Mathf.Clamp(hub.effectScale, 0.05f, 4f) * fit;
 
-        if (hub.shards != null)
+        if (hub.burst != null)
         {
-            hub.shards.Play(worldPos, color, sprite, Mathf.Max(1, blocks), sizeMul, mesh, material);
+            hub.burst.Play(worldPos, color, sprite, Mathf.Max(1, blocks), sizeMul, mesh, material);
         }
 
-        if (hub.flowing != null)
+        if (hub.chasing != null)
         {
-            hub.flowing.transform.position = worldPos;
+            hub.chasing.transform.position = worldPos;
             // 粒子是子物体且 scalingMode = Hierarchy，父级缩放可以整体控制大小
-            hub.flowing.transform.localScale = Vector3.one * sizeMul * Mathf.Lerp(0.6f, 1f, strength);
-            hub.flowing.Play(color);
+            hub.chasing.transform.localScale = Vector3.one * sizeMul * Mathf.Lerp(0.6f, 1f, strength);
+            hub.chasing.Play(color);
         }
 
         if (hub.verbose)
@@ -130,7 +131,7 @@ public class ClearVfxHub : MonoBehaviour
         }
     }
 
-    /// <summary>整列清空时额外补一层：更密的流光 + 更多碎片。</summary>
+    /// <summary>整列清空时额外补一层：更密的光尘 + 更多碎块。</summary>
     public static void PlayColumnClear(Vector3 worldPos, Color color, Sprite sprite)
     {
         PlayClear(worldPos, color, sprite, 3);
@@ -143,18 +144,18 @@ public class ClearVfxHub : MonoBehaviour
         return go;
     }
 
-    public static StarShardBurst CreateShardBurst(Transform parent)
+    public static LightDissolveBurst CreateBurst(Transform parent)
     {
-        GameObject go = new GameObject("ShardBurst");
+        GameObject go = new GameObject("LightDissolveBurst");
         go.transform.SetParent(parent, false);
-        return go.AddComponent<StarShardBurst>();
+        return go.AddComponent<LightDissolveBurst>();
     }
 
-    public static FlowingLightVfx CreateFlowingLight(Transform parent)
+    public static ChasingLightVfx CreateChasingLight(Transform parent)
     {
-        GameObject go = new GameObject("FlowingLight");
+        GameObject go = new GameObject("ChasingLight");
         go.transform.SetParent(parent, false);
-        FlowingLightVfx vfx = go.AddComponent<FlowingLightVfx>();
+        ChasingLightVfx vfx = go.AddComponent<ChasingLightVfx>();
         vfx.autoConfigure = true;
         vfx.Configure();
         return vfx;

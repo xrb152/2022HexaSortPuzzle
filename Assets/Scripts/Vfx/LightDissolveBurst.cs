@@ -2,55 +2,80 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 星石碎裂飞散。
-/// 方块被消除的瞬间，从方块位置炸出 **实体碎片**：
-///   碎片直接用方块自己的 mesh（同形状同材质），随机压扁/拉长成不规则小块，
-///   三轴翻滚、受重力下坠、带一点自发光，最后缩小消失。
-/// 另外配一层中心爆闪 + 一圈冲击环，负责"碎"的爆发力。
+/// 彩块逐光消散 · 碎块层。
+/// 方块被消除的瞬间：
+///   1) 彩块炸开成同色小碎块（直接用方块自己的 mesh / 材质，形状花纹与方块一致）；
+///   2) 碎块先向外弹一下，随后被上方的光牵引——水平速度被压住、持续向上加速，
+///      同时颜色越来越白、自发光越来越亮，最后缩成一点光消失（"逐光消散"）。
+/// 另外配一层中心爆闪 + 一圈光晕环，负责"被光点破"的瞬间。
 ///
-/// 尺寸全部相对"方块世界尺寸"计算，不再写死数值：
-///   碎片边长 = 方块尺寸 × sizeMin~sizeMax
-/// 所以方块变大变小、列缩放变化，碎片都会自动跟着变。
+/// 尺寸全部相对"方块世界尺寸"计算，不写死数值：
+///   碎块边长 = 方块尺寸 × sizeMin~sizeMax
+/// 所以方块变大变小、列缩放变化，碎块都会自动跟着变。
 /// </summary>
-public class StarShardBurst : MonoBehaviour
+public class LightDissolveBurst : MonoBehaviour
 {
-    [Header("碎片")]
+    [Header("碎块")]
     [Tooltip("每个方块炸出几片")]
-    public int shardPerBlock = 14;
+    public int shardPerBlock = 16;
     [Tooltip("最多同时炸出多少片（多块一起消除时封顶）")]
-    public int maxShardPerBurst = 60;
-    public float lifeTime = 1.1f;
-    [Tooltip("碎片边长相对方块尺寸。方块宽约 2.1，0.28 = 0.6 世界单位")]
-    public float sizeMin = 0.28f;
-    public float sizeMax = 0.52f;
-    [Tooltip("厚度倍率（沿碎片自身 Y 轴拉伸）。方块 mesh 本身是薄片，拉厚一点才像石块")]
-    public float thicknessMin = 1.5f;
-    public float thicknessMax = 2.8f;
-    [Tooltip("初速度（世界单位/秒）。方块约 2 单位，8~16 等于每秒飞出 4~8 个方块")]
-    public float speedMin = 8f;
-    public float speedMax = 16f;
-    [Tooltip("纵深扩散：碎片往 z 方向散开，避免全部挤在一个平面")]
-    public float depthSpread = 0.5f;
-    public float gravity = -18f;
-    public float drag = 2f;
+    public int maxShardPerBurst = 72;
+    public float lifeTime = 0.95f;
+    [Tooltip("碎块边长相对方块尺寸。方块宽约 2.1，0.28 = 0.6 世界单位")]
+    public float sizeMin = 0.26f;
+    public float sizeMax = 0.5f;
+    [Tooltip("厚度倍率（沿碎块自身 Y 轴拉伸）")]
+    public float thicknessMin = 1.4f;
+    public float thicknessMax = 2.4f;
+    [Tooltip("初速度（世界单位/秒）。比星石版慢，先温柔炸开再被光带走")]
+    public float speedMin = 4.5f;
+    public float speedMax = 10.5f;
+    [Tooltip("纵深扩散：碎块往 z 方向散开，避免全部挤在一个平面")]
+    public float depthSpread = 0.45f;
+    [Tooltip("初始上飘，让碎块离开平面就带一点向上的趋势")]
+    public float rise = 1.3f;
+    [Tooltip("残余下坠（很轻，碎块主要往上走）")]
+    public float gravity = -3f;
+    public float drag = 2.4f;
     [Tooltip("三轴翻滚角速度（度/秒）")]
-    public float spinSpeed = 900f;
-    [Tooltip("碎片自发光强度，暗色背景里靠这个立住轮廓")]
+    public float spinSpeed = 520f;
+    [Tooltip("碎块自发光强度")]
     [Range(0f, 1.5f)]
     public float emission = 0.7f;
+
+    [Header("逐光消散")]
+    [Tooltip("生命进度超过这条线后开始被光牵引（向上加速、水平速度被压住）")]
+    [Range(0f, 0.8f)]
+    public float chaseStart = 0.22f;
+    [Tooltip("追逐光的向上加速度（世界单位/秒²）")]
+    public float chaseAccel = 32f;
+    [Tooltip("追逐时水平速度的衰减系数，越大越像被光笔直吸上去")]
+    public float chaseDamp = 6f;
+    [Tooltip("生命进度超过这条线后开始缩小，到 1 缩成零")]
+    [Range(0f, 0.95f)]
+    public float dissolveStart = 0.42f;
+    [Tooltip("从这条进度开始颜色往白里提亮")]
+    public float whitenStart = 0.18f;
+    [Tooltip("到这条进度完全发白（随后缩小消失）")]
+    public float whitenEnd = 0.88f;
+    [Tooltip("发白阶段额外的自发光强度，像烧成一粒光")]
+    public float glowBoost = 1.8f;
 
     [Header("中心爆闪")]
     public bool useFlash = true;
     public float flashLife = 0.3f;
     [Tooltip("爆闪最大直径，相对方块尺寸")]
     public float flashSize = 3.2f;
-    public float flashGrow = 1.9f;
+    public float flashGrow = 2.2f;
+    [Tooltip("爆闪向白色偏移的比例，0=纯方块色，1=纯白")]
+    [Range(0f, 1f)]
+    public float flashWhiten = 0.3f;
 
-    [Header("冲击环")]
+    [Header("光晕环")]
     public bool useShockwave = true;
-    public float shockwaveLife = 0.26f;
-    [Tooltip("冲击环最终直径，相对方块尺寸")]
-    public float shockwaveSize = 3.2f;
+    public float shockwaveLife = 0.34f;
+    [Tooltip("光晕环最终直径，相对方块尺寸")]
+    public float shockwaveSize = 3.6f;
 
     [Header("排序")]
     public int sortingOrder = 60;
@@ -67,6 +92,7 @@ public class StarShardBurst : MonoBehaviour
         public Vector3 velocity;
         public Vector3 spin;
         public Vector3 scale;
+        public Color baseColor;
         public float life;
         public float maxLife;
         public bool busy;
@@ -115,9 +141,9 @@ public class StarShardBurst : MonoBehaviour
     /// 原地炸开。
     /// </summary>
     /// <param name="worldPos">炸开位置</param>
-    /// <param name="color">方块颜色（碎片自发光/爆闪用它）</param>
+    /// <param name="color">方块颜色（碎块/爆闪/光晕环都用它，随后往白里提亮）</param>
     /// <param name="sprite">方块的表面贴图（仅在没有材质时给回退材质用，可空）</param>
-    /// <param name="blocks">这次一起消掉几块，影响碎片数量</param>
+    /// <param name="blocks">这次一起消掉几块，影响碎块数量</param>
     /// <param name="scaleMul">整体尺寸倍率，来自 ClearVfxHub.effectScale</param>
     /// <param name="mesh">方块的 mesh，传空则用内置立方体</param>
     /// <param name="material">方块的材质，传空则用内置 unlit 材质</param>
@@ -131,14 +157,14 @@ public class StarShardBurst : MonoBehaviour
         Material useMat = material != null ? material : FallbackMaterial;
 
         // 设计基准：方块世界尺寸。sizeMin/sizeMax 是"相对方块的比例"，
-        // 所以碎片一定能跟着方块大小走，不会因为换了贴图或缩放就变小。
+        // 所以碎块一定能跟着方块大小走，不会因为换了贴图或缩放就变小。
         const float designBlock = 2f;
         float unit = designBlock * scaleMul;
 
         int count = Mathf.Clamp(shardPerBlock * Mathf.Max(1, blocks), shardPerBlock, maxShardPerBurst);
 
         // mesh 自带的尺寸（方块 mesh 本身半径约 1.06，不是 1），
-        // 碎片要缩到"方块尺寸 × 比例"，所以先换算成 mesh 空间的比例。
+        // 碎块要缩到"方块尺寸 × 比例"，所以先换算成 mesh 空间的比例。
         Vector3 mb = useMesh.bounds.size;
         float meshSpan = Mathf.Max(mb.x, Mathf.Max(mb.y, mb.z));
         if (meshSpan < 0.0001f) meshSpan = 1f;
@@ -152,11 +178,12 @@ public class StarShardBurst : MonoBehaviour
             shard.busy = true;
             shard.life = 0f;
             shard.maxLife = lifeTime * Random.Range(0.85f, 1.15f);
+            shard.baseColor = color;
 
             if (shard.mf.sharedMesh != useMesh) shard.mf.sharedMesh = useMesh;
             if (shard.mr.sharedMaterial != useMat) shard.mr.sharedMaterial = useMat;
 
-            // 碎片尺寸：相对方块边长，再随机压扁/拉长成不规则小块
+            // 碎块尺寸：相对方块边长，再随机压扁/拉长成不规则小块
             float s = baseScale * (sizeMin + (sizeMax - sizeMin) * Random.value);
             shard.scale = new Vector3(
                 s * Random.Range(0.62f, 1.15f),
@@ -172,14 +199,15 @@ public class StarShardBurst : MonoBehaviour
             // 从方块体积内部起爆，而不是从一个点喷出来
             shard.tr.position = worldPos + new Vector3(
                 Random.Range(-0.22f, 0.22f),
-                Random.Range(-0.15f, 0.15f),
+                Random.Range(-0.12f, 0.16f),
                 Random.Range(-0.12f, 0.12f)) * unit;
 
-            // 球面均匀撒开 + 轻微偏上，看起来是"崩开"而不是"往上喷"
+            // 球面撒开 + 轻微偏上：先散开，随后被光吸走
             Vector3 dir = Random.onUnitSphere;
             dir.z *= depthSpread;
-            dir.y = dir.y * 0.75f + 0.28f;
-            shard.velocity = dir.normalized * Random.Range(speedMin, speedMax) * (unit / designBlock);
+            dir.y = dir.y * 0.7f + 0.22f;
+            shard.velocity = dir.normalized * Random.Range(speedMin, speedMax) * (unit / designBlock)
+                             + Vector3.up * rise;
 
             shard.spin = new Vector3(
                 Random.Range(-1f, 1f),
@@ -187,31 +215,31 @@ public class StarShardBurst : MonoBehaviour
                 Random.Range(-1f, 1f)).normalized * spinSpeed * Random.Range(0.6f, 1.2f);
 
             shard.tr.localRotation = Random.rotation;
-            shard.tr.localScale = shard.scale * scaleMul;
+            shard.tr.localScale = shard.scale;
             shard.mr.enabled = true;
         }
 
         if (useFlash && flash != null)
         {
-            flashColor = color;
+            flashColor = Color.Lerp(color, Color.white, flashWhiten);
             flashMaxLife = flashLife;
             flashLifeLeft = flashLife;
             flashScale = unit * flashSize;
             flash.transform.position = worldPos;
             flash.transform.localScale = Vector3.one * flashScale * 0.25f;
-            flash.color = new Color(color.r, color.g, color.b, 0.95f);
+            flash.color = new Color(flashColor.r, flashColor.g, flashColor.b, 0.95f);
             flash.enabled = true;
         }
 
         if (useShockwave && shock != null)
         {
-            shockColor = color;
+            shockColor = Color.Lerp(color, Color.white, flashWhiten * 0.8f);
             shockMaxLife = shockwaveLife;
             shockLifeLeft = shockwaveLife;
             shockScale = unit * shockwaveSize;
             shock.transform.position = worldPos;
             shock.transform.localScale = Vector3.one * shockScale * 0.18f;
-            shock.color = new Color(color.r, color.g, color.b, 0.85f);
+            shock.color = new Color(shockColor.r, shockColor.g, shockColor.b, 0.85f);
             shock.enabled = true;
         }
     }
@@ -250,6 +278,8 @@ public class StarShardBurst : MonoBehaviour
         float dt = Time.deltaTime;
         if (dt <= 0f) return;
 
+        Color white = Color.white;
+
         for (int i = 0; i < pool.Count; i++)
         {
             Shard shard = pool[i];
@@ -264,14 +294,45 @@ public class StarShardBurst : MonoBehaviour
                 continue;
             }
 
-            shard.velocity += Vector3.up * (gravity * dt);
-            shard.velocity /= 1f + drag * dt;
-            shard.tr.position += shard.velocity * dt;
+            // ---- 逐光：被上方的光牵引 ----
+            Vector3 v = shard.velocity;
+            if (t > chaseStart)
+            {
+                float ct = Mathf.Clamp01((t - chaseStart) / (1f - chaseStart));
+                v.y += chaseAccel * ct * dt;
+                float damp = 1f / (1f + chaseDamp * ct * dt);
+                v.x *= damp;
+                v.z *= damp;
+            }
+            v.y += gravity * dt;
+            v /= 1f + drag * dt;
+            shard.velocity = v;
+
+            shard.tr.position += v * dt;
             shard.tr.Rotate(shard.spin * dt, Space.Self);
 
-            // 前 60% 保持体积，后 40% 收到 0；不透明材质没法淡出，靠缩小收尾
-            float k = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 0.6f) / 0.4f));
+            // ---- 消散：缩小 + 发白提亮（不透明材质没法淡出，靠发白和缩小收尾）----
+            float k;
+            if (t <= dissolveStart)
+            {
+                k = 1f - 0.1f * Mathf.Clamp01(t / Mathf.Max(0.001f, dissolveStart));
+            }
+            else
+            {
+                float u = Mathf.Clamp01((t - dissolveStart) / (1f - dissolveStart));
+                k = Mathf.Pow(1f - u, 1.35f) * 0.9f;
+            }
             shard.tr.localScale = shard.scale * k;
+
+            float w = Mathf.Clamp01((t - whitenStart) / Mathf.Max(0.001f, whitenEnd - whitenStart));
+            w = w * w * (3f - 2f * w);
+            Color c = Color.Lerp(shard.baseColor, white, w);
+            shard.mpb.SetColor("_Color", new Color(c.r, c.g, c.b, 1f));
+            Color e0 = shard.baseColor * emission;
+            Color e1 = white * (emission + glowBoost);
+            Color e = Color.Lerp(e0, e1, w);
+            shard.mpb.SetColor("_EmissionColor", new Color(e.r, e.g, e.b, 1f));
+            shard.mr.SetPropertyBlock(shard.mpb);
         }
 
         if (flash != null && flashLifeLeft > 0f)
@@ -294,11 +355,11 @@ public class StarShardBurst : MonoBehaviour
             shockLifeLeft -= dt;
             float t = 1f - Mathf.Clamp01(shockLifeLeft / Mathf.Max(0.0001f, shockMaxLife));
 
-            // 环快速外扩，边扩边淡 -> 冲击波
+            // 光晕环快速外扩，边扩边淡，并逐渐偏白
             float scale = shockScale * Mathf.Lerp(0.18f, 1f, Mathf.Sqrt(t));
             shock.transform.localScale = Vector3.one * scale;
 
-            Color c = shockColor;
+            Color c = Color.Lerp(shockColor, white, 0.35f * t);
             float fade = 1f - t;
             c.a = fade * fade * 0.8f;
             shock.color = c;
@@ -346,7 +407,7 @@ public class StarShardBurst : MonoBehaviour
             }
 
             Mesh m = new Mesh();
-            m.name = "vfx_shard_cube";
+            m.name = "vfx_dissolve_cube";
             m.vertices = v;
             m.normals = nrm;
             m.uv = uv;
@@ -411,7 +472,7 @@ public class StarShardBurst : MonoBehaviour
         }
     }
 
-    /// <summary>冲击环贴图：一圈中间空、边缘硬的环。</summary>
+    /// <summary>光晕环贴图：一圈中间空、边缘硬的环。</summary>
     public static Sprite RingSprite
     {
         get

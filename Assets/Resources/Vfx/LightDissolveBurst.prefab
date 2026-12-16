@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &8535279594004644286
+--- !u!1 &9018220031744404161
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,22 +8,22 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 3776670258574735844}
-  - component: {fileID: 4684759692988686833}
+  - component: {fileID: 8098955677654306611}
+  - component: {fileID: 2192776607799875162}
   m_Layer: 0
-  m_Name: StarShardBurst
+  m_Name: LightDissolveBurst
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &3776670258574735844
+--- !u!4 &8098955677654306611
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8535279594004644286}
+  m_GameObject: {fileID: 9018220031744404161}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -32,38 +32,47 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &4684759692988686833
+--- !u!114 &2192776607799875162
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8535279594004644286}
+  m_GameObject: {fileID: 9018220031744404161}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fc92027f409bd14499410ce8bb846374, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  shardPerBlock: 14
-  maxShardPerBurst: 60
-  lifeTime: 1.1
-  sizeMin: 0.28
-  sizeMax: 0.52
-  thicknessMin: 1.5
-  thicknessMax: 2.8
-  speedMin: 8
-  speedMax: 16
-  depthSpread: 0.5
-  gravity: -18
-  drag: 2
-  spinSpeed: 900
+  shardPerBlock: 16
+  maxShardPerBurst: 72
+  lifeTime: 0.95
+  sizeMin: 0.26
+  sizeMax: 0.5
+  thicknessMin: 1.4
+  thicknessMax: 2.4
+  speedMin: 4.5
+  speedMax: 10.5
+  depthSpread: 0.45
+  rise: 1.3
+  gravity: -3
+  drag: 2.4
+  spinSpeed: 520
   emission: 0.7
+  chaseStart: 0.22
+  chaseAccel: 32
+  chaseDamp: 6
+  dissolveStart: 0.42
+  whitenStart: 0.18
+  whitenEnd: 0.88
+  glowBoost: 1.8
   useFlash: 1
   flashLife: 0.3
   flashSize: 3.2
-  flashGrow: 1.9
+  flashGrow: 2.2
+  flashWhiten: 0.3
   useShockwave: 1
-  shockwaveLife: 0.26
-  shockwaveSize: 3.2
+  shockwaveLife: 0.34
+  shockwaveSize: 3.6
   sortingOrder: 60
   flashSprite: {fileID: 21300000, guid: 01a21fca7a7b28143a151d78b3dd7f0f, type: 3}

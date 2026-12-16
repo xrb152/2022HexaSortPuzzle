@@ -6,11 +6,11 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// 一键生成「星石碎裂飞散 + 流光粒子」预制体。
-/// 菜单：工具 / 星石流光特效 / 生成预制体
+/// 一键生成「彩块逐光消散」特效预制体：同色碎块崩开后发白上浮 + 光尘盘旋上升。
+/// 菜单：工具 / 逐光消散特效 / 生成预制体
 ///
 /// 为什么不手写 prefab 文件：ParticleSystem 的序列化字段非常多，手写容易漏模块导致导入后参数异常。
-/// 这里让 Unity 自己序列化，参数由 FlowingLightVfx.Configure() 统一给，生成后想在 Inspector 里微调也可以
+/// 这里让 Unity 自己序列化，参数由 ChasingLightVfx.Configure() 统一给，生成后想在 Inspector 里微调也可以
 /// （把组件上的 autoConfigure 关掉，否则运行时会被代码参数覆盖）。
 /// </summary>
 public static class StarVfxBuilder
@@ -19,7 +19,7 @@ public static class StarVfxBuilder
     private const string SourceMaterial = "Assets/Material/sparkle_ADD.mat";
     private const string FlowMaterial = VfxFolder + "/FlowAdditive.mat";
 
-    [MenuItem("工具/星石流光特效/生成预制体", false, 1)]
+    [MenuItem("工具/逐光消散特效/生成预制体", false, 1)]
     public static void BuildPrefabs()
     {
         EnsureFolder(VfxFolder);
@@ -36,20 +36,20 @@ public static class StarVfxBuilder
             EditorUtility.SetDirty(mat);
         }
 
-        // 1) 碎裂飞散
-        GameObject shardRoot = new GameObject("StarShardBurst");
-        StarShardBurst shard = shardRoot.AddComponent<StarShardBurst>();
+        // 1) 碎块崩散 → 逐光发白
+        GameObject shardRoot = new GameObject("LightDissolveBurst");
+        LightDissolveBurst shard = shardRoot.AddComponent<LightDissolveBurst>();
         shard.useFlash = true;
         shard.flashSprite = sparkSprite;
-        GameObject shardPrefab = SaveAndDestroy(shardRoot, VfxFolder + "/StarShardBurst.prefab");
+        GameObject shardPrefab = SaveAndDestroy(shardRoot, VfxFolder + "/LightDissolveBurst.prefab");
 
-        // 2) 流光粒子
-        GameObject flowRoot = new GameObject("FlowingLight");
-        FlowingLightVfx flow = flowRoot.AddComponent<FlowingLightVfx>();
+        // 2) 光尘盘旋上升
+        GameObject flowRoot = new GameObject("ChasingLight");
+        ChasingLightVfx flow = flowRoot.AddComponent<ChasingLightVfx>();
         flow.customMaterial = mat;
         flow.autoConfigure = true;
         flow.Configure();
-        GameObject flowPrefab = SaveAndDestroy(flowRoot, VfxFolder + "/FlowingLight.prefab");
+        GameObject flowPrefab = SaveAndDestroy(flowRoot, VfxFolder + "/ChasingLight.prefab");
 
         // 3) 合体版（运行时优先加载这个）
         GameObject hubRoot = new GameObject("ClearVfxHub");
@@ -61,8 +61,8 @@ public static class StarVfxBuilder
         GameObject flowChild = (GameObject)PrefabUtility.InstantiatePrefab(flowPrefab);
         flowChild.transform.SetParent(hubRoot.transform, false);
 
-        hub.shards = shardChild.GetComponent<StarShardBurst>();
-        hub.flowing = flowChild.GetComponent<FlowingLightVfx>();
+        hub.burst = shardChild.GetComponent<LightDissolveBurst>();
+        hub.chasing = flowChild.GetComponent<ChasingLightVfx>();
 
         GameObject hubPrefab = SaveAndDestroy(hubRoot, VfxFolder + "/ClearVfxHub.prefab");
 
@@ -72,10 +72,10 @@ public static class StarVfxBuilder
         Selection.activeObject = hubPrefab;
         EditorGUIUtility.PingObject(hubPrefab);
 
-        Debug.Log("[星石流光] 预制体已生成：\n" +
+        Debug.Log("[逐光消散] 预制体已生成：\n" +
                   "  " + VfxFolder + "/ClearVfxHub.prefab（合体，运行时直接加载）\n" +
-                  "  " + VfxFolder + "/StarShardBurst.prefab（碎裂飞散）\n" +
-                  "  " + VfxFolder + "/FlowingLight.prefab（流光粒子）\n" +
+                  "  " + VfxFolder + "/LightDissolveBurst.prefab（碎块逐光发白）\n" +
+                  "  " + VfxFolder + "/ChasingLight.prefab（光尘盘旋上升）\n" +
                   "  " + FlowMaterial + "（粒子材质副本）");
     }
 
@@ -83,7 +83,7 @@ public static class StarVfxBuilder
 
     private const string AutoPlayKey = "XingShiVfx.AutoPlayAfterEnter";
 
-    [MenuItem("工具/星石流光特效/在当前场景试播", false, 2)]
+    [MenuItem("工具/逐光消散特效/在当前场景试播", false, 2)]
     public static void PreviewInScene()
     {
         // 碎裂/流光全靠 Update 驱动。停在编辑器里播放，碎片不会飞也不会淡出，
@@ -127,12 +127,12 @@ public static class StarVfxBuilder
             color = item.colorValue;
             sprite = item.surfaceSpr;
 
-            Debug.Log("[星石流光] 试播第 " + (i + 1) + "/" + config.colorList.Count +
+            Debug.Log("[逐光消散] 试播第 " + (i + 1) + "/" + config.colorList.Count +
                       " 色 colorID=" + item.colorID + "  #" + ColorUtility.ToHtmlStringRGB(color));
         }
         else
         {
-            Debug.LogWarning("[星石流光] 没找到 ColorConfigSO，试播用白色。");
+            Debug.LogWarning("[逐光消散] 没找到 ColorConfigSO，试播用白色。");
         }
 
         // 试播也尽量用真实方块：拿场景里现成的 HexaCell 的 mesh / 材质，
@@ -152,7 +152,7 @@ public static class StarVfxBuilder
         }
 
         ClearVfxHub.PlayClear(pos, color, sprite, 2, blockSize, blockMesh, blockMaterial);
-        Debug.Log("[星石流光] 已在场景里试播一次（位置 " + pos + "）。");
+        Debug.Log("[逐光消散] 已在场景里试播一次（位置 " + pos + "）。");
     }
 
     /// <summary>清掉编辑器里残留的 ~ClearVfxHub（试播、或运行时工具在编辑模式下生成的）。</summary>
@@ -177,15 +177,15 @@ public static class StarVfxBuilder
             }
         }
 
-        if (count > 0) Debug.Log("[星石流光] 清掉 " + count + " 个残留特效对象。记得 Ctrl+S 保存场景。");
+        if (count > 0) Debug.Log("[逐光消散] 清掉 " + count + " 个残留特效对象。记得 Ctrl+S 保存场景。");
         return count;
     }
 
-    [MenuItem("工具/星石流光特效/清理场景里的试播残留", false, 4)]
+    [MenuItem("工具/逐光消散特效/清理场景里的试播残留", false, 4)]
     public static void CleanupMenu()
     {
         int n = CleanupPreviewObjects();
-        if (n == 0) Debug.Log("[星石流光] 场景里没有残留。");
+        if (n == 0) Debug.Log("[逐光消散] 场景里没有残留。");
     }
 
     // 点了「进入 Play 并试播」后，等播放模式真正起来，再延迟一点放一次。
@@ -214,13 +214,13 @@ public static class StarVfxBuilder
         EditorApplication.update += tick;
     }
 
-    [MenuItem("工具/星石流光特效/打开特效预制体", false, 3)]
+    [MenuItem("工具/逐光消散特效/打开特效预制体", false, 3)]
     public static void OpenHubPrefab()
     {
         GameObject hub = AssetDatabase.LoadAssetAtPath<GameObject>(VfxFolder + "/ClearVfxHub.prefab");
         if (hub == null)
         {
-            EditorUtility.DisplayDialog("还没生成", "请先执行「工具 / 星石流光特效 / 生成预制体」。", "好");
+            EditorUtility.DisplayDialog("还没生成", "请先执行「工具 / 逐光消散特效 / 生成预制体」。", "好");
             return;
         }
         AssetDatabase.OpenAsset(hub);
@@ -235,7 +235,7 @@ public static class StarVfxBuilder
         string assetPath = "Assets/Resources/" + resourcePath + ".png";
         ConfigureImporter(assetPath, true, false);
         Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
-        if (sprite != null) Debug.Log("[星石流光] 已认领贴图：" + assetPath);
+        if (sprite != null) Debug.Log("[逐光消散] 已认领贴图：" + assetPath);
         return sprite;
     }
 
@@ -245,7 +245,7 @@ public static class StarVfxBuilder
         string assetPath = "Assets/Resources/" + resourcePath + ".png";
         ConfigureImporter(assetPath, false, true);
         Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>(assetPath);
-        if (tex != null) Debug.Log("[星石流光] 已认领贴图：" + assetPath);
+        if (tex != null) Debug.Log("[逐光消散] 已认领贴图：" + assetPath);
         return tex;
     }
 
@@ -296,14 +296,14 @@ public static class StarVfxBuilder
         if (dirty) importer.SaveAndReimport();
     }
 
-    [MenuItem("工具/星石流光特效/替换大厅标题", false, 4)]
+    [MenuItem("工具/逐光消散特效/替换大厅标题", false, 4)]
     public static void ReplaceHomeTitle()
     {
-        Sprite sprite = LoadSprite("Vfx/Textures/title_xingshi_liuguang");
+        Sprite sprite = LoadSprite("Vfx/Textures/title_caikuai_zhuguang");
         if (sprite == null)
         {
             EditorUtility.DisplayDialog("找不到标题图",
-                "请把标题图放到 Assets/Resources/Vfx/Textures/title_xingshi_liuguang.png", "好");
+                "请把标题图放到 Assets/Resources/Vfx/Textures/title_caikuai_zhuguang.png", "好");
             return;
         }
 
@@ -345,7 +345,7 @@ public static class StarVfxBuilder
         AssetDatabase.SaveAssets();
 
         Selection.activeObject = sprite;
-        Debug.Log("[星石流光] 大厅标题已替换为「星石碰碎流光」，尺寸 " + rt.sizeDelta);
+        Debug.Log("[逐光消散] 大厅标题已替换为「彩块逐光消散」，尺寸 " + rt.sizeDelta);
     }
 
     private static Transform FindTitle(Scene scene)
@@ -368,7 +368,7 @@ public static class StarVfxBuilder
 
         if (AssetDatabase.LoadAssetAtPath<Material>(SourceMaterial) == null)
         {
-            Debug.LogWarning("[星石流光] 找不到 " + SourceMaterial + "，改用内置加色 shader 新建材质。");
+            Debug.LogWarning("[逐光消散] 找不到 " + SourceMaterial + "，改用内置加色 shader 新建材质。");
             Shader shader = Shader.Find("Legacy Shaders/Particles/Additive");
             if (shader == null) shader = Shader.Find("Sprites/Default");
             Material created = new Material(shader);
@@ -378,7 +378,7 @@ public static class StarVfxBuilder
 
         if (!AssetDatabase.CopyAsset(SourceMaterial, FlowMaterial))
         {
-            Debug.LogWarning("[星石流光] 复制材质失败，直接引用原材质。");
+            Debug.LogWarning("[逐光消散] 复制材质失败，直接引用原材质。");
             return AssetDatabase.LoadAssetAtPath<Material>(SourceMaterial);
         }
 
@@ -393,7 +393,7 @@ public static class StarVfxBuilder
 
         if (!success)
         {
-            Debug.LogError("[星石流光] 保存失败：" + path);
+            Debug.LogError("[逐光消散] 保存失败：" + path);
             return null;
         }
         return prefab;
